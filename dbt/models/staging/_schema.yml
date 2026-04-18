@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_properties
+    description: Cleaned property records. Deleted properties are retained.
+    columns:
+      - name: property_id
+        description: Natural key (from MongoDB _id)
+        tests: [unique, not_null]
+      - name: property_name
+        tests: [not_null]
+      - name: lease_start_date
+        tests: [not_null]
+      - name: lease_end_date
+        tests: [not_null]
+
+  - name: stg_rooms
+    description: Cleaned room records. Deleted rooms are retained.
+    columns:
+      - name: room_id
+        tests: [unique, not_null]
+      - name: property_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_properties')
+              field: property_id
+      - name: room_type
+        tests:
+          - accepted_values:
+              values: ['standard', 'master']
+
+  - name: stg_tenancies
+    description: Active (non-cancelled) tenancy records.
+    columns:
+      - name: tenancy_id
+        tests: [unique, not_null]
+      - name: room_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_rooms')
+              field: room_id
+      - name: check_in_date
+        tests: [not_null]
+      - name: check_out_date
+        tests: [not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['active']

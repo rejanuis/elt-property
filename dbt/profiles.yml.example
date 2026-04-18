@@ -1,0 +1,14 @@
+# Copy this file to ~/.dbt/profiles.yml and fill in your values.
+# Docs: https://docs.getdbt.com/docs/core/connect-data-platform/bigquery-setup
+
+cove_property:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth                   # uses `gcloud auth application-default login`
+      project: YOUR_GCP_PROJECT_ID   # <-- replace
+      dataset: cove_property          # dbt will create cove_property_staging and cove_property_marts
+      threads: 4
+      timeout_seconds: 300
+      location: asia-southeast1       # change if your dataset is in a different region

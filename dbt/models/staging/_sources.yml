@@ -1,0 +1,41 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw tables loaded directly from MongoDB JSONL exports.
+      No transformations applied — field names and types mirror the source.
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: cove_raw
+    tables:
+      - name: raw_properties
+        description: Property records (co-living buildings)
+        columns:
+          - name: _id
+            description: MongoDB document ID (e.g. p_001)
+          - name: deletedAt
+            description: >
+              Soft-delete timestamp. Format is inconsistent across records:
+              ISO 8601 ("2025-01-01T00:00:00Z") or datetime string
+              ("2025-12-01 00:00:00"). NULL means not deleted.
+
+      - name: raw_rooms
+        description: Room records within properties
+        columns:
+          - name: _id
+            description: MongoDB document ID (e.g. r_101)
+          - name: propertyId
+            description: Foreign key to raw_properties._id
+
+      - name: raw_tenancies
+        description: >
+          Tenancy records linking tenants to rooms with stay dates.
+          checkInDate is the first night; checkOutDate is checkout day
+          (not a billable night — hotel convention).
+        columns:
+          - name: _id
+            description: MongoDB document ID (e.g. t_001)
+          - name: roomId
+            description: Foreign key to raw_rooms._id
+          - name: status
+            description: "active | cancelled"

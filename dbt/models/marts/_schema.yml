@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: mart_monthly_occupancy
+    description: >
+      Monthly occupancy rate by property. One row per (property, calendar month).
+      Contains both raw and adjusted occupancy metrics to surface double-booking
+      anomalies without distorting the primary KPI.
+    columns:
+      - name: property_id
+        description: Natural key from MongoDB
+        tests: [not_null]
+      - name: property_name
+        tests: [not_null]
+      - name: city
+        tests: [not_null]
+      - name: month_start
+        description: First day of the calendar month (DATE)
+        tests: [not_null]
+      - name: month
+        description: "Month label YYYY-MM -- use as chart x-axis in Looker Studio"
+        tests: [not_null]
+      - name: available_rooms
+        description: Active rooms in this property for this month
+        tests: [not_null]
+      - name: days_in_month
+        tests: [not_null]
+      - name: total_available_nights
+        description: available_rooms x days_in_month
+        tests: [not_null]
+      - name: occupied_nights
+        description: Raw sum of tenancy-nights in the month (may double-count overlaps)
+        tests: [not_null]
+      - name: double_booked_nights
+        description: Nights where two active tenancies share the same room (overlap)
+        tests: [not_null]
+      - name: occupancy_rate_pct
+        description: >
+          Raw rate: occupied_nights / total_available_nights x 100.
+          May exceed 100% when double bookings exist. Use for anomaly detection.
+        tests: [not_null]
+      - name: adjusted_occupancy_rate_pct
+        description: >
+          Primary KPI: (occupied_nights - double_booked_nights) /
+          total_available_nights x 100. Always <= 100%. Use in the main chart.
+        tests: [not_null]
+      - name: has_double_booking
+        description: TRUE if double_booked_nights > 0 in this month
+
+  - name: mart_booking_anomalies
+    description: >
+      All detected data anomalies across tenancies, rooms, and properties.
+      One row per anomaly instance. Use as an alert/detail table in Looker Studio
+      alongside the main occupancy chart.
+    columns:
+      - name: anomaly_type
+        description: "DOUBLE_BOOKING | CHECKOUT_PAST_LEASE | TENANCY_PAST_ROOM_DELETION | TENANCY_PAST_PROPERTY_DELETION"
+        tests: [not_null]
+      - name: property_name
+        tests: [not_null]
+      - name: room_id
+        tests: [not_null]
+      - name: tenancy_id_1
+        tests: [not_null]
+      - name: overlap_nights
+        description: Number of nights the anomaly covers
+        tests: [not_null]
+      - name: description
+        description: Human-readable explanation of the anomaly
